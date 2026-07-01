@@ -98,6 +98,56 @@ The terminal should print Connected to robot before you press any control key.
 
 If it prints that another process is using lowcmd, stop and close the other controller first.
 
+## WiFi Control Option
+
+WiFi can be used, but Ethernet is still the safer choice for real-machine low-level control and dancing.
+
+Recommended hybrid setup:
+
+```text
+Operator laptop --WiFi/SSH--> lab Linux computer --short Ethernet--> G1
+```
+
+This keeps the low-level robot control on a short cable while still allowing remote operation over WiFi.
+
+If you still want to run the controller directly through WiFi, make sure the robot and Linux computer are on the same reachable network. The WiFi router must not block client-to-client traffic or DDS/multicast traffic.
+
+Find the WiFi interface:
+
+```bash
+iw dev | awk '$1=="Interface"{print $2}'
+ip -o -4 addr show
+```
+
+Common WiFi interface names look like `wlan0`, `wlp2s0`, or `wlo1`.
+
+Run with the WiFi interface:
+
+```bash
+./scripts/run_g1_real.sh <wifi_interface>
+```
+
+Example:
+
+```bash
+./scripts/run_g1_real.sh wlp2s0
+```
+
+Or directly:
+
+```bash
+cd deploy/robots/g1_29dof/build
+./g1_ctrl --network wlp2s0
+```
+
+For WiFi, do not start with dancing. First test only:
+
+```text
+F -> wait -> V -> wait -> B
+```
+
+If there is visible delay, packet loss, disconnects, or the robot feels unstable, stop and switch back to Ethernet before trying M or N.
+
 ## First Real-Machine Sequence
 
 Do this before any dance:
